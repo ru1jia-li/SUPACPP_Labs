@@ -1,5 +1,6 @@
 #include <iostream>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -41,7 +42,8 @@ int main() {
 }
 
 
-std::vector<std::string> read_and_print(std::string path) {
+std::vector<std::pair<double,double>> read_and_print(std::string path) {
+    std::vector<std::pair<double,double>> data;
     std::ifstream file(path);   
 
     if (!file.is_open()) {
@@ -51,13 +53,16 @@ std::vector<std::string> read_and_print(std::string path) {
     }
 
     // save file as vector of strings, count number of lines
-    std::vector<std::string> lines;  
-    std::string line;
+    std::string line;  
 
     while (std::getline(file, line)) {
-        lines.push_back(line);        // add to the end, like lines.append(line)
+        std::stringstream ss(line); //stream the line the same way as if it were a file
+        std::string xs, ys;
+        std::getline(ss, xs, ',');         // text before the comma
+        std::getline(ss, ys, ',');         // text after the comma
+        data.push_back({std::stod(xs), std::stod(ys)});  // stod = string to double
     }
 
-    return lines;
+    return data;
 
 }
