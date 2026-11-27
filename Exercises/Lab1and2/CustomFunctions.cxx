@@ -31,17 +31,6 @@ std::vector<std::pair<double,double>> read_data(std::string path) {
 }
 
 
-void print_data(const std::vector<std::pair<double,double>>& data, int N) {
-    if (N > (int)data.size()) {
-        std::cout << "Warning: N is larger than the number of data points. Printing first 5 lines." << std::endl;
-        N = 5;
-    }
-    for (int i = 0; i < N; i++) {   
-        std::cout << data[i].first << ", " << data[i].second << std::endl;   // print it
-    }
-
-}
-
 std::vector<double> get_magnitudes(const std::vector<std::pair<double,double>>& data) {
     std::vector<double> mags;                
     for (const auto& point : data) {          
@@ -54,16 +43,13 @@ std::vector<double> get_magnitudes(const std::vector<std::pair<double,double>>& 
     return mags;
 }
 
-void print_magnitudes(const std::vector<double>& mags) {
-    for (int i = 0; i < (int)mags.size(); i++) {
-        std::cout << "Point " << i + 1 << ": " << mags[i] << std::endl;
-    }
-}
-
 
 std::string fit_line(const std::vector<std::pair<double,double>>& data) {
     double N = data.size();      // number of data points
+
     double sum_x = 0, sum_y = 0, sum_xy = 0, sum_x2 = 0;
+
+
     for (const auto& point : data) {   // running totals
         double x = point.first;
         double y = point.second;
@@ -72,13 +58,36 @@ std::string fit_line(const std::vector<std::pair<double,double>>& data) {
         sum_xy += x * y;
         sum_x2 += x * x;
     }
+
     double denom = N * sum_x2 - sum_x * sum_x;
     double p = (N * sum_xy - sum_x * sum_y) / denom;
     double q = (sum_x2 * sum_y - sum_xy * sum_x) / denom;
+    
     std::string result = "y = " + std::to_string(p) + "x + " + std::to_string(q);
-    std::cout << result << std::endl;          // print to terminal
+    print_results(result);
     std::ofstream outfile("fit_result.txt");   // write to a new file
     outfile << result << std::endl;
     outfile.close();
     return result;
+}
+
+void print_results(const std::vector<std::pair<double,double>>& data, int N) {
+    if (N > (int)data.size()) {
+        std::cout << "Warning: N is larger than the number of data points. Printing first 5 lines." << std::endl;
+        N = 5;
+    }
+    for (int i = 0; i < N; i++) {
+        std::cout << data[i].first << ", " << data[i].second << std::endl;
+    }
+}
+
+
+void print_results(const std::vector<double>& values) {
+    for (int i = 0; i < (int)values.size(); i++) {
+        std::cout << "Point " << i + 1 << ": " << values[i] << std::endl;
+    }
+}
+
+void print_results(const std::string& text) {
+    std::cout << text << std::endl;
 }

@@ -29,14 +29,14 @@ int main() {
                 std::cout << "N needs to be positive." << std::endl;
             }
         }
-        print_data(data, N);
+        print_results(data, N);
 
     } 
     
     else if (choice == 2) {
 
     std::vector<double> mags = get_magnitudes(data);
-    print_magnitudes(mags);
+    print_results(mags);
 
     }
 
