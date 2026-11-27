@@ -59,3 +59,26 @@ void print_magnitudes(const std::vector<double>& mags) {
         std::cout << "Point " << i + 1 << ": " << mags[i] << std::endl;
     }
 }
+
+
+std::string fit_line(const std::vector<std::pair<double,double>>& data) {
+    double N = data.size();      // number of data points
+    double sum_x = 0, sum_y = 0, sum_xy = 0, sum_x2 = 0;
+    for (const auto& point : data) {   // running totals
+        double x = point.first;
+        double y = point.second;
+        sum_x  += x;
+        sum_y  += y;
+        sum_xy += x * y;
+        sum_x2 += x * x;
+    }
+    double denom = N * sum_x2 - sum_x * sum_x;
+    double p = (N * sum_xy - sum_x * sum_y) / denom;
+    double q = (sum_x2 * sum_y - sum_xy * sum_x) / denom;
+    std::string result = "y = " + std::to_string(p) + "x + " + std::to_string(q);
+    std::cout << result << std::endl;          // print to terminal
+    std::ofstream outfile("fit_result.txt");   // write to a new file
+    outfile << result << std::endl;
+    outfile.close();
+    return result;
+}

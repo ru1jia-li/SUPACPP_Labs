@@ -7,7 +7,8 @@ int main() {
     std::cout << "Choose an option:" << std::endl 
                 << "1: Print N lines of data" << std::endl 
                 << "2: Print magnitude of every data point" << std::endl 
-                << "Enter 1 or 2: ";
+                << "3: Fit a straight line" << std::endl
+                << "Enter 1, 2 or 3: ";
 
     int choice;
     std::cin >> choice;
@@ -39,9 +40,13 @@ int main() {
 
     }
 
+    else if (choice == 3) {
+        fit_line(data);
+    }
+
     else {
         std::cout << "Invalid choice." << std::endl;
     }
-    
+
     return 0; 
 }
