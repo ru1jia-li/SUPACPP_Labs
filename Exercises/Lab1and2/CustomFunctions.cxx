@@ -1,3 +1,4 @@
+#include "CustomFunctions.h"
 #include <iostream>
 #include <cmath>
 #include <fstream>
@@ -44,7 +45,9 @@ std::vector<double> get_magnitudes(const std::vector<std::pair<double,double>>& 
 }
 
 
-std::string fit_line(const std::vector<std::pair<double,double>>& data) {
+std::string fit_line(const std::vector<std::pair<double,double>>& data,
+                     const std::vector<std::pair<double,double>>& errors) {
+
     double N = data.size();      // number of data points
 
     double sum_x = 0, sum_y = 0, sum_xy = 0, sum_x2 = 0;
@@ -62,12 +65,30 @@ std::string fit_line(const std::vector<std::pair<double,double>>& data) {
     double denom = N * sum_x2 - sum_x * sum_x;
     double p = (N * sum_xy - sum_x * sum_y) / denom;
     double q = (sum_x2 * sum_y - sum_xy * sum_x) / denom;
-    
-    std::string result = "y = " + std::to_string(p) + "x + " + std::to_string(q);
+
+
+    //Chi_squared
+    double chi2 = 0;
+
+    for (int i = 0; i < (int)data.size(); i++) {
+
+        double x = data[i].first;
+        double y = data[i].second;
+
+        double expected = p * x + q;          // E_i: value on the fitted line
+        double sigma = errors[i].second;      // sigma_i: error on y
+        chi2 += (y - expected) * (y - expected) / (sigma * sigma);
+
+    }
+    double chi2_ndof = chi2 / (N - 2);
+    std::string result = "y = " + std::to_string(p) + "x + " + std::to_string(q)
+                       + ", chi2/NDOF = " + std::to_string(chi2_ndof);
     print_results(result);
-    std::ofstream outfile("fit_result.txt");   // write to a new file
+    std::ofstream outfile("fit_result.txt");
     outfile << result << std::endl;
     outfile.close();
+
+
     return result;
 }
 

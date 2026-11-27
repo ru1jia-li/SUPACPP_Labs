@@ -41,7 +41,8 @@ int main() {
     }
 
     else if (choice == 3) {
-        fit_line(data);
+        std::vector<std::pair<double,double>> errors = read_data("error2D_float.txt");
+        fit_line(data, errors);
     }
 
     else {
