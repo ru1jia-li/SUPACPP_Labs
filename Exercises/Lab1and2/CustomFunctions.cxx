@@ -84,14 +84,14 @@ std::string fit_line(const std::vector<std::pair<double,double>>& data,
     std::string result = "y = " + std::to_string(p) + "x + " + std::to_string(q)
                        + ", chi2/NDOF = " + std::to_string(chi2_ndof);
     print_results(result);
-    std::ofstream outfile("fit_result.txt");
-    outfile << result << std::endl;
-    outfile.close();
+    save_results(result, "fit_result.txt");
 
 
     return result;
 }
 
+
+//print results, function overloading
 void print_results(const std::vector<std::pair<double,double>>& data, int N) {
     if (N > (int)data.size()) {
         std::cout << "Warning: N is larger than the number of data points. Printing first 5 lines." << std::endl;
@@ -111,4 +111,50 @@ void print_results(const std::vector<double>& values) {
 
 void print_results(const std::string& text) {
     std::cout << text << std::endl;
+}
+
+
+
+
+// calculate x&y without pow using recursion
+double power(double x, int n) {
+    if (n == 0) return 1.0;               // stop: x^0 = 1
+
+    else if (n < 0)  return 1.0 / power(x, -n); // handle negative powers
+
+    else return x * power(x, n - 1);           // x^n = x * x^(n-1)
+}
+
+
+std::vector<double> get_powers(const std::vector<std::pair<double,double>>& data, int i) {
+    if (i == (int)data.size()) return {};                  // stop: empty list
+
+    std::vector<double> results = get_powers(data, i + 1); // recursive. get results for the rest of the points
+
+    int n = (int)std::round(data[i].second);
+    results.insert(results.begin(), power(data[i].first, n)); // put this point's result at the front
+    return results;
+}
+
+
+//save results to a file, function overloading
+void save_results(const std::vector<double>& values, const std::string& filename) {
+    std::ofstream outfile(filename);
+
+    for (int i = 0; i < (int)values.size(); i++) {
+        outfile << values[i] << std::endl;
+    }
+
+    outfile.close();
+    std::cout << "Saved to " << filename << std::endl;
+
+}
+
+void save_results(const std::string& text, const std::string& filename) {
+
+    std::ofstream outfile(filename);
+    outfile << text << std::endl;
+    outfile.close();
+    std::cout << "Saved to " << filename << std::endl;
+
 }
