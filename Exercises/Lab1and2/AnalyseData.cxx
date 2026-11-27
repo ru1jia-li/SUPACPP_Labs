@@ -4,45 +4,7 @@
 #include <string>
 #include <vector>
 
-int main() {
-
-    
-    
-
-    // let user specify no. of lines to print. if enters a negative number, then repeat.
-    int N;
-    int n_lines = lines.size();   
-
-
-    while (true) {
-        std::cout << "Enter N, the number of lines to print:";
-        std::cin >> N;
-
-        if (N > n_lines){
-            std::cout << "N exceeds total number of lines. Will only print the first 5 lines." << std::endl;
-            N = 5;
-            break;
-        }
-        else if (N > 0) {
-            break;
-        }
-        else {
-            std::cout << "N needs to be positive and less than " <<  n_lines << "." << std::endl;
-        }
-    }
-    
-
-    for (int i = 0; i < N; i++) {   
-        std::cout << lines[i]  << std::endl;   // print it
-    }
-
-
-    file.close();
-    return 0; 
-}
-
-
-std::vector<std::pair<double,double>> read_and_print(std::string path) {
+std::vector<std::pair<double,double>> read_data(std::string path) {
     std::vector<std::pair<double,double>> data;
     std::ifstream file(path);   
 
@@ -62,7 +24,43 @@ std::vector<std::pair<double,double>> read_and_print(std::string path) {
         std::getline(ss, ys, ',');         // text after the comma
         data.push_back({std::stod(xs), std::stod(ys)});  // stod = string to double
     }
-
+    file.close();
     return data;
 
+}
+
+
+void print_data(const std::vector<std::pair<double,double>>& data, int N) {
+    if (N > (int)data.size()) {
+        std::cout << "Warning: N is larger than the number of data points. Printing first 5 lines." << std::endl;
+        N = 5;
+    }
+    for (int i = 0; i < N; i++) {   
+        std::cout << data[i].first << ", " << data[i].second << std::endl;   // print it
+    }
+
+}
+
+int main() {
+    std::vector<std::pair<double,double>> data = read_data("input2D_float.txt");
+
+    int n_lines = data.size(); 
+    int N;
+    
+    while (true) {
+        // let user specify no. of lines to print. if enters a negative number, then repeat.
+        std::cout << "Enter N, the number of lines to print:";
+        std::cin >> N;
+            
+        if (N > 0) {
+            break;
+        }
+        else {
+            // repeat if input negative or invalud
+            std::cout << "N needs to be positive." << std::endl;
+        }
+    }
+    print_data(data, N);
+  
+    return 0; 
 }
