@@ -6,6 +6,9 @@
 
 #include "gnuplot-iostream.h" //Needed to produce plots (not part of the course) 
 
+#include <random>
+#include <algorithm>
+
 using std::filesystem::path;
 
 //Empty constructor
@@ -241,4 +244,35 @@ void FiniteFunction::generatePlot(Gnuplot &gp){
     gp << "plot '-' with points ps 2 lc rgb 'blue' title 'sampled data'\n";
     gp.send1d(m_samples);
   }
+}
+
+
+// Metropolis sample
+std::vector<double> FiniteFunction::metropolisSample(int nSamples, double proposalSigma){
+  std::vector<double> samples;
+  std::mt19937 gen(std::random_device{}());
+  std::uniform_real_distribution<double> uniformRange(m_RMin, m_RMax);
+  std::uniform_real_distribution<double> uniform01(0.0, 1.0);
+  std::normal_distribution<double> proposal(0.0, proposalSigma);
+
+  double x = uniformRange(gen);          // step 1 generate x
+  double fx = this->callFunction(x);
+  int burnIn = 1000;
+  for (int i = 0; i < burnIn + nSamples; i++){
+    double y = x + proposal(gen);        // step 2 generate y
+    double fy = 0.0;
+    if (y >= m_RMin && y <= m_RMax) fy = this->callFunction(y);
+    double A = (fx > 0.0) ? std::min(fy/fx, 1.0) : 1.0;  // step 3 compute A
+    double T = uniform01(gen);           // step 4 generate T
+    if (T < A){                          // step 5 if accept ...g++ -std=c++20 -w -I ../../GNUplot/ -c FiniteFunctions.cxx
+g++ -std=c++20 -w -I ../../GNUplot/ -c CustomFunctions.cxx
+g++ -std=c++20 -w -I ../../GNUplot/ -c TestCustomFunctions.cxx
+g++ -std=c++20 FiniteFunctions.o CustomFunctions.o TestCustomFunctions.o -lboost_iostreams -o TestCustomFunctions
+./TestCustomFunctions Outputs/data/MysteryData14324.txt
+      x = y;
+      fx = fy;
+    }
+    if (i >= burnIn) samples.push_back(x);
+  }
+  return samples;
 }
