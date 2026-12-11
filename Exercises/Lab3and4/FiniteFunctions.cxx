@@ -264,11 +264,7 @@ std::vector<double> FiniteFunction::metropolisSample(int nSamples, double propos
     if (y >= m_RMin && y <= m_RMax) fy = this->callFunction(y);
     double A = (fx > 0.0) ? std::min(fy/fx, 1.0) : 1.0;  // step 3 compute A
     double T = uniform01(gen);           // step 4 generate T
-    if (T < A){                          // step 5 if accept ...g++ -std=c++20 -w -I ../../GNUplot/ -c FiniteFunctions.cxx
-g++ -std=c++20 -w -I ../../GNUplot/ -c CustomFunctions.cxx
-g++ -std=c++20 -w -I ../../GNUplot/ -c TestCustomFunctions.cxx
-g++ -std=c++20 FiniteFunctions.o CustomFunctions.o TestCustomFunctions.o -lboost_iostreams -o TestCustomFunctions
-./TestCustomFunctions Outputs/data/MysteryData14324.txt
+    if (T < A){                          // step 5 if accept ...
       x = y;
       fx = fy;
     }

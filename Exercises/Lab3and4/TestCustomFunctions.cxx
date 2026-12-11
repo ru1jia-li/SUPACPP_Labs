@@ -43,6 +43,9 @@ int main(int argc, char **argv){
   fCauchy.plotFunction();
   fCauchy.plotData(data, 50, true);
 
+  std::vector<double> samples = fCauchy.metropolisSample(100000, 4.0);
+  fCauchy.plotData(samples, 50, false);
+
   fCB.integral(10000);
   fCB.printInfo();
   fCB.plotFunction();
